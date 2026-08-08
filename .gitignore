@@ -1,6 +1,3 @@
 # Created by venv; see https://docs.python.org/3/library/venv.html
 random/
-
-star_catalogues/data/*
-!star_catalogues/data/generated/
-star_catalogues/data/generated/*.json
+star_catalogues/data

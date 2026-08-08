@@ -12,25 +12,14 @@ def render_frames(
         preset: str,
         frames: int,
         data_files: str,
-        stars_per_file: int,
-        json_output: str,
+        get_stars_per_file: int,
+        output_dir: str,
+        csv_files_per_output_file: int,
         galactic_center: list[float],
         max_distance: float
     ):
     
-    stars: dict[str, list[dict[str, Any]]] = sc.star_data(data_files, stars_per_file, json_output, galactic_center, max_distance)
-    
-    stars_x = [s['x'] for s in stars['stars']]
-    stars_y = [s['y'] for s in stars['stars']]
-    stars_z = [s['z'] for s in stars['stars']]
-    
-    plt.subplot(2, 2, 1)
-    plt.scatter(stars_x, stars_y)
-    plt.subplot(2, 2, 2)
-    plt.scatter(stars_y, stars_z)
-    plt.subplot(2, 2, 3)
-    plt.scatter(stars_z, stars_x)
-    plt.show()
+    sc.star_data(data_files, get_stars_per_file, output_dir, csv_files_per_output_file, galactic_center, max_distance)
 
 
 def draw(rgb: list[list[list[float]]], resolution: list[int], filename: str):

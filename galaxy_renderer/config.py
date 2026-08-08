@@ -1,6 +1,7 @@
 from typing import Any
 import numpy as np
 
+# set to an empty string to use the settings directly below
 preset: str = ''
 
 # the number of images to generate
@@ -11,11 +12,17 @@ frames: int = 1
 data_files: str = 'gaia_edr3/GaiaSource_*.csv.gz'
 # how many stars to pull from each file (csv.gz files only)
 # set to 0 to get all stars (not recommended)
-stars_per_file: int = 10000000
+get_stars_per_file: int = 100000
 # file path to save star positions to
 # inside the 'star_catalogues/data/generated' folder
 # set to an empty string to disable saving
-json_output: str = 'star_chart_gaia_edr3_rand_8000000_08-01-26_capped_distance.json'
+output_dir: str = 'gaia_edr3/26_08_08'
+# how many csv files to look in at a time
+# stars grabbed from each set of this many csv.gz files
+# will be saved into a single json file, if output_dir
+# is set, along with a list of which files the stars
+# were grabbed from
+csv_files_per_output_file: int = 10
 
 # coordinates of the galactic center
 # (or whatever coordinate origin you want to use)
@@ -37,7 +44,7 @@ def galactic_center() -> list[float]:
 
 # max distance in ly from galactic center
 # discards stars outside the milky way
-max_distance = 100000
+max_distance = 10000000
 
 
 PRESETS: dict[str, dict[str, Any]] = {
@@ -45,8 +52,9 @@ PRESETS: dict[str, dict[str, Any]] = {
         'frames': frames,
         
         'data_files': data_files,
-        'stars_per_file': stars_per_file,
-        'json_output': json_output,
+        'get_stars_per_file': get_stars_per_file,
+        'output_dir': output_dir,
+        'csv_files_per_output_file': csv_files_per_output_file,
         
         'galactic_center': galactic_center(),
         'max_distance': max_distance
@@ -56,8 +64,9 @@ PRESETS: dict[str, dict[str, Any]] = {
         'frames': 1,
         
         'data_files': 'gaia_edr3/GaiaSource_*.csv.gz',
-        'stars_per_file': 1000,
-        'json_output': '',
+        'get_stars_per_file': 100000,
+        'output_dir': '',
+        'csv_files_per_output_file': 10,
         
         'galactic_center': [
             26996.0 * np.sin(np.deg2rad((360 / 24) * (17 + (45 + (40.0409) / 60) / 60))) * np.cos(np.deg2rad(-29 - (28.118 / (3600 * 1000)))),
@@ -68,7 +77,7 @@ PRESETS: dict[str, dict[str, Any]] = {
     }
 }
 
-r_sun_ly: float = 0.0000000735355
+r_sun_to_ly: float = 0.0000000735355
 temp_to_peak_wl = lambda T: 2897772.9 / T
 star_classes: list[dict[str, Any]] = [
     {
@@ -218,6 +227,6 @@ for c in star_classes:
         'min': temp_to_peak_wl(c['temp']['max'])
     }
     c['radius_ly'] = {
-        'max': r_sun_ly * c['radius']['max'],
-        'min': r_sun_ly * c['radius']['min']
+        'max': r_sun_to_ly * c['radius']['max'],
+        'min': r_sun_to_ly * c['radius']['min']
     }
