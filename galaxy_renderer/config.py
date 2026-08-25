@@ -1,34 +1,48 @@
+from datetime import datetime
 from typing import Any
 import numpy as np
+
+# today's date in format YYYY_MM_DD
+TODAYS_DATE: str = datetime.today().strftime('%Y_%m_%d')
 
 # set to an empty string to use the settings directly below
 preset: str = ''
 
 # the number of images to generate
 frames: int = 1
+# resolution of output image(s)
+resolution: list[int] = [100, 100]
+# field of view of camera
+# in degrees
+fov: float = 90.0
+# folder to save output image(s) to
+# inside the '{repo_root}/output' folder
+# can contain additional subfolder names
+# final file format:
+#   '{folder}/image.png' if frames = 1
+#   '{folder}/frameXX.png' if frames > 1
+#     where XX = frame index (zfilled)
+output_dir: str = TODAYS_DATE
 
 # regex string for data files to match
-# inside the 'star_catalogues/data' folder
-data_files: str = 'gaia_edr3/GaiaSource_*.csv.gz'
+# inside the '{repo_root}/star_catalogues/data' folder
+data_files: str = 'generated/gaia_edr3/2026_08_24/*.json'
 # how many stars to pull from each file (csv.gz files only)
 # set to 0 to get all stars (not recommended)
 get_stars_per_file: int = 100000
 # file path to save star positions to
-# inside the 'star_catalogues/data/generated' folder
-# set to an empty string to disable saving
-output_dir: str = 'gaia_edr3/26_08_08'
+# inside the '{repo_root}/star_catalogues/data/generated' folder
+# MUST be set and NOT an empty string
+star_data_output_dir: str = f'gaia_edr3/{TODAYS_DATE}'
 # how many csv files to look in at a time
 # stars grabbed from each set of this many csv.gz files
-# will be saved into a single json file, if output_dir
-# is set, along with a list of which files the stars
-# were grabbed from
-csv_files_per_output_file: int = 10
+# will be saved into a single json file along with a list
+# of which files the stars were grabbed from
+csv_files_per_output_file: int = 5
 
 # coordinates of the galactic center
 # (or whatever coordinate origin you want to use)
-# it's a method because i didn't just want to put
-# in a bunch of random numbers and having the full
-# calculations in just one line would be insane
+# it's a method because it's more readable this way
 def galactic_center() -> list[float]:
     # https://en.wikipedia.org/wiki/Sagittarius_A*
     # https://astronomy.stackexchange.com/questions/54280/how-to-get-star-position-from-the-gaia-data-set
@@ -50,22 +64,28 @@ max_distance = 10000000
 PRESETS: dict[str, dict[str, Any]] = {
     '': {
         'frames': frames,
+        'resolution': resolution,
+        'fov': fov,
+        'output_dir': output_dir,
         
         'data_files': data_files,
         'get_stars_per_file': get_stars_per_file,
-        'output_dir': output_dir,
+        'star_data_output_dir': star_data_output_dir,
         'csv_files_per_output_file': csv_files_per_output_file,
         
         'galactic_center': galactic_center(),
         'max_distance': max_distance
     },
     
-    'gaia_edr3': {
-        'frames': 1,
+    'gaia_edr3_save': {
+        'frames': 0,
+        'resolution': [0, 0],
+        'fov': 0.0,
+        'output_dir': '',
         
         'data_files': 'gaia_edr3/GaiaSource_*.csv.gz',
         'get_stars_per_file': 100000,
-        'output_dir': '',
+        'star_data_output_dir': f'gaia_edr3/{TODAYS_DATE}',
         'csv_files_per_output_file': 10,
         
         'galactic_center': [

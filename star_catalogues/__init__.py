@@ -15,9 +15,10 @@ def star_data(
         csv_files_per_output_file: int = 10,
         origin: list[float] | None = None,
         max_distance: float = 0
-    ):
+    ) -> list[Path]:
     
     stars: dict[str, list[str | dict[str, Any]]] = {}
+    out_files: list[Path] = []
     
     if out_dir:
         out_dir_path: Path = Path(str(Path(__file__).parent)+'/data/generated/'+out_dir)
@@ -41,11 +42,12 @@ def star_data(
             
             p: Path = next(data_paths)
             p_str: str = str(p)
-            stars['files'].append(p_str)
             
             print(f'    {str(nf).rjust(len(str(n_files)))}/{n_files} - Reading from file {p.name}', end='')
             match p.suffixes:
                 case ['.csv', '.gz']:
+                    stars['files'].append(p_str)
+                    
                     contents: pd.DataFrame = pd.read_csv(p, compression='gzip', sep=',', comment='#', on_bad_lines='skip')
                     nrows: int = len(contents.index)
                     print(f' ({nrows} rows)')
@@ -116,24 +118,28 @@ def star_data(
                     
                 case ['.json']:
                     with open(p) as in_json:
-                        stars_temp_json = json.load(in_json)
-                    print(f'\n    Got {len(stars_temp_json['stars'])} stars from {p.name}')
-                    stars['stars'].extend(stars_temp_json)
+                        stars_temp_json: dict[str, Any] = json.load(in_json)
+                    print(f' ({len(stars_temp_json['stars'])} stars)')
                     
+                    out_files.append(p)
                 case _:
+                    print()
                     raise NotImplementedError(''.join(p.suffixes)+' files are not supported')
         
             nf += 1
 
-        print(f'    Got {len(stars['stars'])} stars from files {nf_init}-{nf-1}')
-        if out_dir:
-            out_file = str(Path(__file__).parent)+f'/data/generated/{out_dir}/{str(nf_init).zfill(len(str(n_files)))}-{str(nf-1).zfill(len(str(n_files)))}_{len(stars['stars'])}_stars.json'
-            print(f'    Saving star data to {out_file}...')
-            with open(out_file, 'w') as out:
-                json.dump(stars, out, indent=2)
-            print('    Done!')
+        if len(stars['stars']):
+            print(f'    Got {len(stars['stars'])} stars from files {nf_init}-{nf-1}')
+            if out_dir:
+                out_file = str(Path(__file__).parent)+f'/data/generated/{out_dir}/{str(nf_init).zfill(len(str(n_files)))}-{str(nf-1).zfill(len(str(n_files)))}_{len(stars['stars'])}_stars.json'
+                print(f'    Saving star data to {out_file}...')
+                with open(out_file, 'w') as out:
+                    json.dump(stars, out, indent=2)
+                print('    Done!')
+
+                out_files.append(Path(out_file))
     
-    # return stars
+    return out_files
 
 
 def paths(glob_str: str) -> Iterator[Path]:
