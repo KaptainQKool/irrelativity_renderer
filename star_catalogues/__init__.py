@@ -20,9 +20,8 @@ def star_data(
     stars: dict[str, list[str | dict[str, Any]]] = {}
     out_files: list[Path] = []
     
-    if out_dir:
-        out_dir_path: Path = Path(str(Path(__file__).parent)+'/data/generated/'+out_dir)
-        out_dir_path.mkdir(parents=True, exist_ok=True)
+    out_dir_path: Path = Path(__file__).parent / 'data' / 'generated' / out_dir
+    made_out_dir: bool = False
     
     data_paths_2: Iterator[Path] = paths(glob_str)
     n_files: int = sum(1 for _ in data_paths_2)
@@ -43,7 +42,7 @@ def star_data(
             p: Path = next(data_paths)
             p_str: str = str(p)
             
-            print(f'    {str(nf).rjust(len(str(n_files)))}/{n_files} - Reading from file {p.name}', end='')
+            print(f'    {str(nf).rjust(len(str(n_files)))}/{n_files} - Reading from file {p.name}', end='', flush=True)
             match p.suffixes:
                 case ['.csv', '.gz']:
                     stars['files'].append(p_str)
@@ -129,13 +128,17 @@ def star_data(
             nf += 1
 
         if len(stars['stars']):
+            if not made_out_dir:
+                out_dir_path.mkdir(parents=True, exist_ok=True)
+                made_out_dir = True
+            
             print(f'    Got {len(stars['stars'])} stars from files {nf_init}-{nf-1}')
             if out_dir:
-                out_file = str(Path(__file__).parent)+f'/data/generated/{out_dir}/{str(nf_init).zfill(len(str(n_files)))}-{str(nf-1).zfill(len(str(n_files)))}_{len(stars['stars'])}_stars.json'
-                print(f'    Saving star data to {out_file}...')
+                out_file = out_dir_path / f'{str(nf_init).zfill(len(str(n_files)))}-{str(nf-1).zfill(len(str(n_files)))}_{len(stars['stars'])}_stars.json'
+                print(f'    Saving star data to {out_file}...', end='', flush=True)
                 with open(out_file, 'w') as out:
                     json.dump(stars, out, indent=2)
-                print('    Done!')
+                print(' Done!')
 
                 out_files.append(Path(out_file))
     
